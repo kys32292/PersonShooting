@@ -201,15 +201,32 @@ public class GameManager : MonoBehaviour
     [Header("경험치 연출")]
     [SerializeField] private ExpPopupManager expPopup;
 
+    // 11/28 - 연속(동시) 처치 보너스 ----------------------------------
+    // 직전 처치에서 multiKillWindow초 안에 또 처치하면 연속으로 셈. 2마리째부터 1마리당 +multiKillBonusPerKill
+    // (최대 multiKillMaxBonus), 거리/회전/점프 보너스와 더해짐
+    [Header("연속 처치 보너스")]
+    [SerializeField] private float multiKillWindow = 0.3f;        // 이 시간(초) 안에 이어서 처치하면 연속
+    [SerializeField] private float multiKillBonusPerKill = 0.25f; // 2마리째 +0.25, 3마리째 +0.5 ...
+    [SerializeField] private float multiKillMaxBonus = 2f;        // 보너스 최대치
+
+    private float lastKillTime = -999f;
+    private int multiKillCount = 0;
+
     public void AddKillEXP(float baseExp, Vector3 deathPosition)
     {
-        float finalExp = baseExp * GetKillMultiplier(deathPosition);
+        // 11/28 - 연속 처치 수 갱신
+        float now = Time.time;
+        multiKillCount = now - lastKillTime <= multiKillWindow ? multiKillCount + 1 : 1;
+        lastKillTime = now;
+        float multiKillBonus = Mathf.Min(multiKillMaxBonus, multiKillBonusPerKill * (multiKillCount - 1));
+
+        float finalExp = baseExp * (GetKillMultiplier(deathPosition) + multiKillBonus);
 
         AddEXPInternal(finalExp);
 
         if (expPopup != null)
         {
-            expPopup.Play(finalExp, deathPosition, RefreshEXPUI);
+            expPopup.Play(finalExp, deathPosition, RefreshEXPUI, multiKillCount); // 11/28 - 연속 처치 수 표시
         }
         else
         {
@@ -260,6 +277,11 @@ public class GameManager : MonoBehaviour
     public void LevelUp()
     {
         currentLeve++;
+
+        // 11/28 - 레벨업 데미지 보너스 적용
+        if (playerPrefab == null) playerPrefab = FindObjectOfType<PlayerMove>();
+        if (playerPrefab != null) playerPrefab.SetLevel(currentLeve);
+
         // 2026-10-06: 레벨업해도 0으로 초기화하지 않고 이전 레벨 필요치 그대로 유지
         // (예: 1->2는 100/175, 2->3은 175/306 식으로 누적)
         // 11/15 - currentEXP = maxEXP 로 덮어써서 초과 경험치가 버려지던 문제 수정 (누적값을 그대로 유지)

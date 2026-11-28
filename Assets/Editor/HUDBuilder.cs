@@ -15,6 +15,85 @@ public static class HUDBuilder
     static readonly Color TextWhite = new Color(0.95f, 0.95f, 0.95f, 1f);
     static readonly Color TextGray = new Color(0.75f, 0.75f, 0.75f, 1f);
 
+    // 11/28 - 총알 이미지 탄환 UI를 지금 열린 씬의 BottomRight_Ammo 안에 오브젝트로 추가
+    // (씬뷰에서 드래그해 위치 조절, 편집 중에도 실제 총알 이미지가 미리 보임). 이미 있으면 선택만 함
+    [MenuItem("Tools/HUD/Add Ammo Magazine UI")]
+    public static void AddAmmoMagazineUI()
+    {
+        var existing = Object.FindObjectOfType<AmmoMagazineUI>(true);
+        if (existing != null)
+        {
+            Selection.activeGameObject = existing.gameObject;
+            EditorGUIUtility.PingObject(existing.gameObject);
+            return;
+        }
+
+        GameObject container = GameObject.Find("BottomRight_Ammo");
+        if (container == null)
+        {
+            EditorUtility.DisplayDialog("Add Ammo Magazine UI", "열린 씬에서 BottomRight_Ammo를 찾지 못했습니다. Main 씬을 열고 다시 실행하세요.", "확인");
+            return;
+        }
+
+        var go = new GameObject("AmmoMagazineUI", typeof(RectTransform));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(container.transform, false);
+        AmmoMagazineUI.SetDefaultRect(rect); // 크기는 미리보기가 총알 묶음에 맞춰 자동 설정
+        go.layer = container.layer;
+        go.AddComponent<AmmoMagazineUI>();
+
+        Undo.RegisterCreatedObjectUndo(go, "Add Ammo Magazine UI");
+        EditorSceneManager.MarkSceneDirty(go.scene);
+        Selection.activeGameObject = go;
+    }
+
+    // 11/28 - 크로스헤어 밑 다음 탄 표시 줄을 지금 열린 씬의 Player > Crosshair 안에 오브젝트로 추가
+    // (씬뷰에서 Rect Tool로 위치/크기 조절). 이미 있으면 선택만 함
+    [MenuItem("Tools/HUD/Add Next Shot Indicator")]
+    public static void AddNextShotIndicator()
+    {
+        var existing = Object.FindObjectOfType<NextShotIndicator>(true);
+        if (existing != null)
+        {
+            Selection.activeGameObject = existing.gameObject;
+            EditorGUIUtility.PingObject(existing.gameObject);
+            return;
+        }
+
+        RectTransform crosshair = null;
+        var player = Object.FindObjectOfType<PlayerMove>(true);
+        if (player != null)
+        {
+            foreach (RectTransform child in player.GetComponentsInChildren<RectTransform>(true))
+            {
+                if (child.name == "Crosshair") { crosshair = child; break; }
+            }
+        }
+
+        if (crosshair == null)
+        {
+            EditorUtility.DisplayDialog("Add Next Shot Indicator", "열린 씬의 Player 안에서 Crosshair를 찾지 못했습니다. Main 씬을 열고 다시 실행하세요.", "확인");
+            return;
+        }
+
+        var go = new GameObject("NextShotIndicator", typeof(RectTransform));
+        var rect = (RectTransform)go.transform;
+        rect.SetParent(crosshair, false);
+        NextShotIndicator.SetDefaultRect(rect);
+        go.layer = crosshair.gameObject.layer;
+        go.AddComponent<NextShotIndicator>(); // 11/28 - RequireComponent로 흰색 Image가 함께 붙어 편집 중에도 줄이 보임
+        Image line = go.GetComponent<Image>();
+        if (line != null)
+        {
+            line.color = Color.white;
+            line.raycastTarget = false;
+        }
+
+        Undo.RegisterCreatedObjectUndo(go, "Add Next Shot Indicator");
+        EditorSceneManager.MarkSceneDirty(go.scene);
+        Selection.activeGameObject = go;
+    }
+
     [MenuItem("Tools/HUD/Build Gameplay HUD")]
     public static void BuildGameplayHUD()
     {

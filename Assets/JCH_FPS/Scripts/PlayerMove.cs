@@ -42,6 +42,86 @@ public class PlayerMove : MonoBehaviour, IDamageable
 
         RefreshHPUI();
         RefreshAmmoUI(currentAmmo.ToString()); // 2026-10-06: Main 탄환 UI와 맞춰 "현재/용량" 분리 표시로 변경
+
+        CreateMagazineUI(); // 11/28 - 숫자 대신 총알 이미지로 잔탄 표시
+        CreateNextShotIndicator(); // 11/28 - 크로스헤어 밑에 다음 탄 색 표시
+    }
+
+    // 11/28 - 크로스헤어 밑 다음 탄 표시 ---------------------------------
+    // 씬에 NextShotIndicator가 있으면 그걸 쓰고, 없으면 Player 안의 "Crosshair" 밑에 자동 생성
+
+    private NextShotIndicator nextShotIndicator;
+
+    private void CreateNextShotIndicator()
+    {
+        nextShotIndicator = GetComponentInChildren<NextShotIndicator>(true);
+        if (nextShotIndicator == null) nextShotIndicator = FindObjectOfType<NextShotIndicator>(true);
+
+        if (nextShotIndicator == null)
+        {
+            foreach (RectTransform child in GetComponentsInChildren<RectTransform>(true))
+            {
+                if (child.name == "Crosshair")
+                {
+                    nextShotIndicator = NextShotIndicator.Create(child);
+                    break;
+                }
+            }
+        }
+
+        if (nextShotIndicator != null)
+        {
+            nextShotIndicator.gameObject.SetActive(true);
+            nextShotIndicator.SetSpecialSource(specialAttack);
+        }
+    }
+
+    // 11/28 - 총알 이미지 탄환 UI ----------------------------------
+    // 씬에 놓인 AmmoMagazineUI를 사용하고(없으면 BottomRight_Ammo 안에 자동 생성), 숫자 텍스트(현재 / 슬래시 / 탄창)는 숨김
+    // 11/28 - 탄환 UI 설정은 PlayerMove가 아니라 씬의 AmmoMagazineUI 오브젝트 인스펙터로 옮김
+
+    private AmmoMagazineUI magazineUI;
+
+    private void CreateMagazineUI()
+    {
+        TMP_FontAsset font = ammoText != null ? ammoText.font : null;
+        RectTransform container = ammoText != null ? ammoText.transform.parent as RectTransform : null;
+
+        // 11/28 - 씬에 미리 놓아 둔 탄환 UI가 있으면 그걸 사용 (씬뷰에서 정한 위치 그대로)
+        magazineUI = FindObjectOfType<AmmoMagazineUI>(true);
+        if (magazineUI != null)
+        {
+            magazineUI.gameObject.SetActive(true);
+            magazineUI.Setup(font);
+        }
+        else if (container != null)
+        {
+            magazineUI = AmmoMagazineUI.Create(container, font);
+        }
+        else
+        {
+            return;
+        }
+
+        magazineUI.SetSpecialSource(specialAttack);
+
+        if (ammoText != null) ammoText.gameObject.SetActive(false);
+        if (ammoMaxText != null) ammoMaxText.gameObject.SetActive(false);
+        if (container != null)
+        {
+            Transform slash = container.Find("AmmoSlash");
+            if (slash != null) slash.gameObject.SetActive(false);
+        }
+
+        UpdateMagazineUI();
+    }
+
+    private void UpdateMagazineUI()
+    {
+        if (magazineUI == null) return;
+
+        float progress = isReloading && reload > 0f ? reloadTime / reload : 0f;
+        magazineUI.SetAmmo(currentAmmo, magazineSize, isReloading, progress);
     }
 
     // Update is called once per frame
@@ -61,6 +141,8 @@ public class PlayerMove : MonoBehaviour, IDamageable
         FireGun();
         CountFireRate();
         Reload();
+
+        UpdateMagazineUI(); // 11/28 - 잔탄/재장전 진행도를 총알 UI에 반영
     }
 
     // 11/22 - 일시정지 중 물리 정지 ---------------------------
@@ -291,6 +373,9 @@ public class PlayerMove : MonoBehaviour, IDamageable
         {
             currentAmmo--;
 
+            // 11/28 - 맨 앞 총알이 위로 튀어 오르는 연출 (특수 공격 카운트가 넘어가기 전에 호출해야 색이 맞음)
+            if (magazineUI != null) magazineUI.Eject();
+
             Ray ray = mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 1f));
             Vector3 targetPoint;
 
@@ -440,7 +525,27 @@ public class PlayerMove : MonoBehaviour, IDamageable
                 }
             }
             specialAttack.AddOrUpgrade(perk);
+
+            if (magazineUI != null) magazineUI.SetSpecialSource(specialAttack); // 11/28 - 특수 탄환 색 표시용
+            if (nextShotIndicator != null) nextShotIndicator.SetSpecialSource(specialAttack); // 11/28 - 크로스헤어 밑 줄
         }
+    }
+
+    // 11/28 - 레벨업 데미지 보너스 ---------------------------------
+    // 레벨이 1 오를 때마다 데미지 +damagePerLevelPercent% (기본 데미지 기준, 퍽의 % 증가와 곱해짐)
+
+    [Header("레벨업 데미지 보너스 (레벨당 %)")]
+    [SerializeField]
+    private float damagePerLevelPercent = 5f;
+
+    private int playerLevel = 1;
+
+    // GameManager.LevelUp에서 호출
+    public void SetLevel(int level)
+    {
+        SaveBaseStats();
+        playerLevel = Mathf.Max(1, level);
+        RecalculateStats();
     }
 
     private float GetStat(StatType stat, float baseValue)
@@ -470,8 +575,10 @@ public class PlayerMove : MonoBehaviour, IDamageable
         jumpForce = Mathf.Clamp(GetStat(StatType.JumpForce, baseJumpForce), 0f, maxJumpForce);
         fireRate = Mathf.Max(minFireInterval, GetStat(StatType.FireInterval, baseFireRate));
         reload = Mathf.Max(minReloadTime, GetStat(StatType.ReloadTime, baseReload));
-        damage = Mathf.Max(1, Mathf.RoundToInt(GetStat(StatType.Damage, baseDamage)));
-        bulletCount = Mathf.Max(1, Mathf.RoundToInt(GetStat(StatType.BulletCount, baseBulletCount)));
+        // 11/28 - 레벨업 데미지 보너스: 퍽까지 적용한 데미지에 (1 + 레벨당 % x (레벨 - 1))을 곱함
+        float levelDamageMultiplier = 1f + damagePerLevelPercent / 100f * (playerLevel - 1);
+        damage = Mathf.Max(1, Mathf.RoundToInt(GetStat(StatType.Damage, baseDamage) * levelDamageMultiplier));
+        bulletCount =Mathf.Max(1, Mathf.RoundToInt(GetStat(StatType.BulletCount, baseBulletCount)));
 
         // 탄창: 늘어난 만큼 현재 탄도 채워주고, 줄어들면 넘치는 탄은 버림
         int newMagazine = Mathf.Max(1, Mathf.RoundToInt(GetStat(StatType.MagazineSize, baseMagazineSize)));

@@ -25,7 +25,8 @@ public class ExpPopupManager : MonoBehaviour
     [SerializeField] private Color textColor = new Color(1f, 0.85f, 0.25f, 1f);
 
     [Header("시간")]
-    [SerializeField] private float textDuration = 0.1f;
+    [SerializeField] private float textDuration = 0.5f; // 11/29 - 숫자가 너무 빨리 사라져서 0.1초 -> 0.5초
+    [SerializeField] private float textPopDuration = 0.1f; // 11/29 - 숫자가 커지며 등장하는 시간 (머무는 시간과 분리)
     [SerializeField] private float flyDuration = 0.2f;
 
     [Header("S자 곡선 휨 정도 (이동 거리 대비 비율)")]
@@ -39,7 +40,8 @@ public class ExpPopupManager : MonoBehaviour
         if (target == null) target = _target;
     }
 
-    public void Play(float amount, Vector3 worldPosition, Action onArrive)
+    // 11/28 - killStreak: 연속 처치 수 (2 이상이면 숫자 옆에 "x3"처럼 표시)
+    public void Play(float amount, Vector3 worldPosition, Action onArrive, int killStreak = 1)
     {
         Camera cam = Camera.main;
 
@@ -56,10 +58,10 @@ public class ExpPopupManager : MonoBehaviour
             screenPos = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
         }
 
-        StartCoroutine(PlayRoutine(amount, screenPos, onArrive));
+        StartCoroutine(PlayRoutine(amount, screenPos, onArrive, killStreak));
     }
 
-    private IEnumerator PlayRoutine(float amount, Vector2 screenPos, Action onArrive)
+    private IEnumerator PlayRoutine(float amount, Vector2 screenPos, Action onArrive, int killStreak)
     {
         RectTransform canvasRect = (RectTransform)canvas.transform;
         Camera uiCam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
@@ -70,6 +72,7 @@ public class ExpPopupManager : MonoBehaviour
         RectTransform textRect = CreateUIObject("ExpPopupText", canvasRect, start);
         TextMeshProUGUI text = textRect.gameObject.AddComponent<TextMeshProUGUI>();
         text.text = "+" + Mathf.RoundToInt(amount);
+        if (killStreak >= 2) text.text += " <size=70%>x" + killStreak + "</size>"; // 11/28 - 연속 처치 수
         text.fontSize = fontSize;
         text.fontStyle = FontStyles.Bold;
         text.color = textColor;
@@ -84,7 +87,8 @@ public class ExpPopupManager : MonoBehaviour
             if (!IsPaused())
             {
                 t += Time.deltaTime;
-                float scale = Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(t / textDuration)); // 살짝 커지면서 등장
+                // 11/29 - 등장 커짐은 처음 textPopDuration 동안만 (머무는 시간이 길어져도 등장 속도는 그대로)
+                float scale = Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(t / Mathf.Max(0.01f, textPopDuration))); // 살짝 커지면서 등장
                 textRect.localScale = Vector3.one * scale;
             }
             yield return null;

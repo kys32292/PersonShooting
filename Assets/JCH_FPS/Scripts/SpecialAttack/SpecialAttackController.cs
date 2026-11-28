@@ -45,6 +45,24 @@ public class SpecialAttackController : MonoBehaviour
         entries.Add(new Entry { perk = perk });
     }
 
+    // 11/28 - 탄환 UI용: 앞으로 shotsAhead번째(0 = 바로 다음 발사)에 발동하는 특수 공격들의 색을 result에 담음
+    public void GetSpecialColorsForShot(int shotsAhead, List<Color> result)
+    {
+        result.Clear();
+
+        foreach (Entry entry in entries)
+        {
+            int interval = entry.Interval;
+            // 다음 발동까지 남은 발사 수 - 1 (레벨업으로 주기가 줄어 shotCount가 넘친 경우 바로 다음 발사에 발동)
+            int first = Mathf.Max(0, interval - entry.shotCount - 1);
+
+            if (shotsAhead >= first && (shotsAhead - first) % interval == 0)
+            {
+                result.Add(entry.perk.special.color);
+            }
+        }
+    }
+
     // PlayerMove.FireGun에서 방아쇠 1회마다 호출
     public void OnShotFired(Vector3 origin, Vector3 direction, float playerDamage)
     {
