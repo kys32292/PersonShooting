@@ -3,6 +3,8 @@
 // 같은 적은 ringHitInterval마다 한 번씩만 피해
 using System.Collections.Generic;
 using UnityEngine;
+// 2026-11-30: 화염 고리의 활성화와 실제 명중에만 효과음을 연결합니다.
+using PesonShooting.SFX;
 
 public class FireRing : MonoBehaviour
 {
@@ -13,6 +15,12 @@ public class FireRing : MonoBehaviour
     private float angle = 0f;
     private float visualElapsed;
     private PesonShooting.VFX.FireRingVfx visual;
+
+    // 2026-11-30: 여러 구체와 적이 같은 순간 겹쳐도 이 고리의 명중음만 짧은 간격으로 묶습니다. 피해 주기는 바꾸지 않습니다.
+    [Header("효과음 / 화염 고리 명중")]
+    [SerializeField, Tooltip("이 고리가 여러 적을 연속 타격할 때 명중음 사이의 최소 간격(초)입니다. 실제 피해 간격에는 영향을 주지 않습니다."), Min(0.02f)]
+    private float hitSoundInterval = 0.1f;
+    private float nextHitSoundTime;
 
     private readonly List<Transform> orbs = new List<Transform>();
     private readonly Dictionary<IDamageable, float> lastHitTime = new Dictionary<IDamageable, float>();
@@ -46,6 +54,8 @@ public class FireRing : MonoBehaviour
         gameObject.SetActive(true);
         UpdateOrbPositions();
         if (visual != null) visual.Draw(angle, visualElapsed, 1f);
+        // 2026-11-30: 최초 생성뿐 아니라 실제 재활성화와 지속시간 갱신 때도 발동음을 한 번 재생합니다.
+        SfxService.Play(SfxId.FireRingActivate, transform.position);
     }
 
     private void Update()
@@ -103,6 +113,12 @@ public class FireRing : MonoBehaviour
                 if (lastHitTime.TryGetValue(target, out float last) && now - last < settings.ringHitInterval) continue;
 
                 lastHitTime[target] = now;
+                // 2026-11-30: 살아 있는 대상에 양수 피해가 들어갈 때만 명중음을 요청하며, 전체 SFX의 동시 재생 정책은 유지합니다.
+                if (damage > 0f && now >= nextHitSoundTime)
+                {
+                    SfxService.Play(SfxId.FireRingHit, orb.position);
+                    nextHitSoundTime = now + Mathf.Max(0.02f, hitSoundInterval);
+                }
                 PesonShooting.VFX.VfxService.PlayEnemyHit(col, orb.position, col.transform.position - orb.position);
                 target.TakeDamage(damage);
             }

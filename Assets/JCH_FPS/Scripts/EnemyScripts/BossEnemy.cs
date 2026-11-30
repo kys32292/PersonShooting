@@ -14,6 +14,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+// 2026-11-30: 보스의 실제 행동 시점에서 공용 효과음 설정을 호출합니다.
+using PesonShooting.SFX;
 
 [RequireComponent(typeof(NavMeshAgent))]
 public class BossEnemy : MonoBehaviour, IDamageable
@@ -37,6 +39,13 @@ public class BossEnemy : MonoBehaviour, IDamageable
     [SerializeField] private float exp = 1000f;
     [SerializeField] private float moveSpeed = 6.5f;        // 11/19 - 3.5 -> 6.5 (플레이어 이동 속도 10보다는 느리게)
     [SerializeField] private float introTime = 1.2f;        // 등장 후 첫 행동까지 대기 (11/19 - 2 -> 1.2)
+
+    // 2026-11-30: 추적 중 이동 거리로 발소리를 요청하며 돌진과 제자리 동작에는 발소리를 내지 않습니다.
+    [Header("효과음 / 보스 추적 발걸음")]
+    [SerializeField, Min(0.1f), Tooltip("추적 중 보스가 이 수평 거리만큼 이동할 때마다 발걸음 소리를 한 번 재생합니다. 돌진에는 적용하지 않습니다.")]
+    private float footstepDistance = 2.5f;
+    private Vector3 previousFootstepPosition;
+    private float footstepTravel;
 
     [Header("=== 패턴 공통 ===")]
     [SerializeField] private float patternCooldown = 1.2f;  // 패턴 사이 추적 시간 (11/19 - 2.5 -> 1.2)
@@ -192,6 +201,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void Start()
     {
         currentHP = maxHP;
+        // 2026-11-30: 생성 위치를 이동음 기준으로 저장해 첫 프레임에 잘못된 발소리가 나지 않게 합니다.
+        previousFootstepPosition = transform.position;
 
         agent = GetComponent<NavMeshAgent>();
         agent.speed = moveSpeed;
@@ -240,6 +251,9 @@ public class BossEnemy : MonoBehaviour, IDamageable
         bool paused = GameManager.Instance != null && GameManager.Instance.isPaused;
         if (paused)
         {
+            // 2026-11-30: 일시정지 중 위치 보정과 남은 이동 거리를 재개 직후 발소리로 소비하지 않습니다.
+            previousFootstepPosition = transform.position;
+            footstepTravel = 0f;
             if (!wasPaused)
             {
                 wasPaused = true;
@@ -262,6 +276,9 @@ public class BossEnemy : MonoBehaviour, IDamageable
 
         float dt = Time.deltaTime;
 
+        // 2026-11-30: 매 프레임 소리를 호출하지 않고 추적 이동의 발걸음 간격을 확인합니다.
+        UpdateFootsteps();
+
         switch (state)
         {
             case BossState.Intro: UpdateIntro(dt); break;
@@ -274,6 +291,33 @@ public class BossEnemy : MonoBehaviour, IDamageable
         }
 
         UpdateBodyVisual(dt);
+    }
+
+    // 2026-11-30: NavMesh 위에서 실제로 추적 이동한 수평 거리만 누적하고 텔레포트성 이동은 건너뜁니다.
+    private void UpdateFootsteps()
+    {
+        Vector3 offset = transform.position - previousFootstepPosition;
+        previousFootstepPosition = transform.position;
+        offset.y = 0f;
+        float distance = offset.magnitude;
+        float interval = Mathf.Max(0.1f, footstepDistance);
+        if (state != BossState.Chase || Time.deltaTime <= 0f || agent == null || !agent.enabled
+            || !agent.isOnNavMesh || agent.isStopped || distance > interval * 2f)
+        {
+            footstepTravel = 0f;
+            return;
+        }
+        footstepTravel += distance;
+        if (footstepTravel < interval) return;
+        footstepTravel %= interval;
+        PlayBossSound(SfxId.BossMove);
+    }
+
+    // 2026-11-30: 외부에서 피해가 전달되어도 게임 일시정지 중에는 새 보스 효과음을 시작하지 않습니다.
+    private void PlayBossSound(SfxId id)
+    {
+        if (Time.timeScale <= 0f || (GameManager.Instance != null && GameManager.Instance.isPaused)) return;
+        SfxService.Play(id, transform.position);
     }
 
     // 등장 ----------------------------------------------------------
@@ -355,6 +399,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void EnterCasting()
     {
         state = BossState.Casting;
+        // 2026-11-30: 장판 시전 준비음은 패턴 진입 시 한 번만 재생합니다.
+        PlayBossSound(SfxId.BossZoneCast);
         StopMoving();
         SetTrigger(AnimCast);
 
@@ -437,6 +483,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void EnterDashWindup(float windupTime)
     {
         state = BossState.DashWindup;
+        // 2026-11-30: 연속 돌진도 각 준비 동작이 시작되는 순간 한 번씩 재생합니다.
+        PlayBossSound(SfxId.BossDashWindup);
         stateTimer = 0f;
         currentWindupTime = windupTime;
         StopMoving();
@@ -470,6 +518,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void EnterDashing()
     {
         state = BossState.Dashing;
+        // 2026-11-30: 돌진 시작음은 상태 진입에만 연결해 이동 프레임마다 중첩되지 않게 합니다.
+        PlayBossSound(SfxId.BossDashStart);
         dashTraveled = 0f;
         dashHitPlayer = false;
         dashMaxDistance = GetDashLength();
@@ -502,6 +552,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
         {
             if (blocked)
             {
+                // 2026-11-30: 기존 벽 충돌 판정이 확정된 순간의 충격음을 재생합니다.
+                PlayBossSound(SfxId.BossDashWallImpact);
                 // 11/19 - 벽꿍: 연속 돌진도 끊고 긴 경직 (돌진을 벽으로 유도하는 플레이 보상)
                 CameraShake.Shake(0.2f, 0.35f);
                 EnterRecover(dashWallStunTime, true);
@@ -611,6 +663,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void EnterProjectileWindup(float windupTime, int shotCount, int volleys)
     {
         state = BossState.ProjectileWindup;
+        // 2026-11-30: 투사체 준비음은 패턴 및 돌진 연계의 준비 진입에 한 번 재생합니다.
+        PlayBossSound(SfxId.BossProjectileWindup);
         stateTimer = 0f;
         projectileWindup = windupTime;
         projectileShotCount = Mathf.Max(1, shotCount);
@@ -666,6 +720,9 @@ public class BossEnemy : MonoBehaviour, IDamageable
     {
         Vector3 origin = GetFireOrigin();
         float damage = projectileDamage * damageMultiplier;
+
+        // 2026-11-30: 부채꼴의 발 수와 무관하게 한 묶음의 일제 발사음만 재생합니다.
+        PlayBossSound(SfxId.BossProjectileFire);
 
         for (int i = 0; i < projectileShotCount; i++)
         {
@@ -776,6 +833,9 @@ public class BossEnemy : MonoBehaviour, IDamageable
 
         currentHP = Mathf.Max(currentHP - _damage, 0f);
 
+        // 2026-11-30: 실제 양수 피해에만 보스 전용 피격음을 재생합니다. 회복과 0 피해는 소리를 내지 않습니다.
+        if (_damage > 0f) PlayBossSound(SfxId.BossHit);
+
         flashTimer = hitFlashTime;
         visualDirty = true;
 
@@ -810,6 +870,8 @@ public class BossEnemy : MonoBehaviour, IDamageable
     private void Die()
     {
         state = BossState.Dead;
+        // 2026-11-30: 사망 상태 진입 시 공통 적 사망음을 한 번만 재생합니다.
+        PlayBossSound(SfxId.EnemyDeath);
 
         DestroyDashTelegraph();
         DestroyProjectileTelegraph();

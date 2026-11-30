@@ -1,0 +1,743 @@
+{
+  "format": "48000 Hz / mono / 16-bit PCM WAV",
+  "origin": "Trial SFX; referenceBased entries edited from user-provided references, other entries procedural",
+  "entries": [
+    {
+      "id": "WeaponFire",
+      "field": "weaponFire",
+      "kind": "reference_edit",
+      "seconds": 0.236,
+      "volume": 0.42,
+      "clips": [
+        {
+          "file": "WeaponFire_01.wav",
+          "guid": "0f26756801095ab58b895673ee3a948a",
+          "seconds": 0.236,
+          "source": "Reference/SFX/PlayerGunReference.wav",
+          "sourceSha256": "a0457c9d32af0ac433188a2357cbeb0c044b4ac2f20304c8c4fb1d776a188635",
+          "startSeconds": 0.092,
+          "sourceSeconds": 0.236,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "WeaponReload",
+      "field": "weaponReload",
+      "kind": "reload",
+      "seconds": 0.46,
+      "volume": 0.45,
+      "clips": [
+        {
+          "file": "WeaponReload_01.wav",
+          "guid": "f031d0a84898589aa57dc1c4d9e0d624"
+        }
+      ]
+    },
+    {
+      "id": "PlayerHit",
+      "field": "playerHit",
+      "kind": "hit",
+      "seconds": 0.24,
+      "volume": 0.42,
+      "clips": [
+        {
+          "file": "PlayerHit_01.wav",
+          "guid": "9d9d26e02e945b3589c56bf705e806ae"
+        }
+      ]
+    },
+    {
+      "id": "PlayerDeath",
+      "field": "playerDeath",
+      "kind": "death",
+      "seconds": 0.85,
+      "volume": 0.55,
+      "clips": [
+        {
+          "file": "PlayerDeath_01.wav",
+          "guid": "d13f28575eee5ce3ae558234871070cd"
+        }
+      ]
+    },
+    {
+      "id": "EnemyHit",
+      "field": "enemyHit",
+      "kind": "reference_edit",
+      "seconds": 1.5,
+      "volume": 0.34,
+      "clips": [
+        {
+          "file": "EnemyHit_01.wav",
+          "guid": "795807ecec2e5d8690cbcfb284a702a1",
+          "seconds": 1.5,
+          "source": "Reference/SFX/EnemyHitReference.wav",
+          "sourceSha256": "df00eb66a778fb05a3a557e720c80dbaa89260d08b9a7888374e1905a39167ce",
+          "startSeconds": 0.1,
+          "sourceSeconds": 1.5,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "EnemyDeath",
+      "field": "enemyDeath",
+      "kind": "death",
+      "seconds": 0.48,
+      "volume": 0.38,
+      "clips": [
+        {
+          "file": "EnemyDeath_01.wav",
+          "guid": "eada6c76399b51e083595ada3d0bc1da"
+        }
+      ]
+    },
+    {
+      "id": "Explosion",
+      "field": "explosion",
+      "kind": "boom",
+      "seconds": 0.95,
+      "volume": 0.55,
+      "clips": [
+        {
+          "file": "Explosion_01.wav",
+          "guid": "eb8c891c7a045ea1a2e03c92b4226aeb"
+        }
+      ]
+    },
+    {
+      "id": "PerkAbsorb",
+      "field": "perkAbsorb",
+      "kind": "chime",
+      "seconds": 0.7,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "PerkAbsorb_01.wav",
+          "guid": "04397f19de515324b0d743a0b904302a"
+        }
+      ]
+    },
+    {
+      "id": "UiClick",
+      "field": "uiClick",
+      "kind": "click",
+      "seconds": 0.09,
+      "volume": 0.3,
+      "clips": [
+        {
+          "file": "UiClick_01.wav",
+          "guid": "f3431a0a10fa51d4820a7a7757f5cd16"
+        }
+      ]
+    },
+    {
+      "id": "MenuClick",
+      "field": "menuClick",
+      "kind": "menu_click",
+      "seconds": 0.075,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "MenuClick_01.wav",
+          "guid": "54f2dbf6975b5ccabd3381daca1d7b23"
+        }
+      ]
+    },
+    {
+      "id": "PlayerMove",
+      "field": "playerMove",
+      "kind": "reference_edit",
+      "seconds": 0.32,
+      "volume": 0.25,
+      "clips": [
+        {
+          "file": "PlayerMove_01.wav",
+          "guid": "3f6c1a3f596c5fcea65deeb8840c5241",
+          "seconds": 0.32,
+          "source": "Reference/SFX/PlayerMoveReference.wav",
+          "sourceSha256": "bc87cb380850d1923c4576153204b401acd890c5229cade6f00bbdbd9e83bbc4",
+          "startSeconds": 0.125,
+          "sourceSeconds": 0.32,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        },
+        {
+          "file": "PlayerMove_02.wav",
+          "guid": "17ac2104a39a58b19b1ff5252059970e",
+          "seconds": 0.32,
+          "source": "Reference/SFX/PlayerMoveReference.wav",
+          "sourceSha256": "bc87cb380850d1923c4576153204b401acd890c5229cade6f00bbdbd9e83bbc4",
+          "startSeconds": 0.585,
+          "sourceSeconds": 0.32,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        },
+        {
+          "file": "PlayerMove_03.wav",
+          "guid": "889f04bfd7e05c2187d0925a1b8e66e0",
+          "seconds": 0.32,
+          "source": "Reference/SFX/PlayerMoveReference.wav",
+          "sourceSha256": "bc87cb380850d1923c4576153204b401acd890c5229cade6f00bbdbd9e83bbc4",
+          "startSeconds": 1.505,
+          "sourceSeconds": 0.32,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "WalkerMove",
+      "field": "walkerMove",
+      "kind": "reference_edit",
+      "seconds": 0.4791666666666667,
+      "volume": 0.25,
+      "clips": [
+        {
+          "file": "WalkerMove_01.wav",
+          "guid": "f71f0094962d5ae68cedf95411dcb574",
+          "seconds": 0.4791666666666667,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.46,
+          "speed": 0.96,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        },
+        {
+          "file": "WalkerMove_Centipede_01.wav",
+          "guid": "fd68eb17f40c5b7eadb7946c54f83540",
+          "seconds": 0.5,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.43,
+          "speed": 1,
+          "edit": "다리 접촉·마찰 조각을 엇갈려 겹친 지네형 후보; 실제 지네 녹음 아님"
+        },
+        {
+          "file": "WalkerMove_02.wav",
+          "guid": "77438be6130253398b0d1760d4806b3e",
+          "seconds": 0.46,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.46,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        },
+        {
+          "file": "WalkerMove_Centipede_02.wav",
+          "guid": "91c7878e96465e19a5480d7942eff17e",
+          "seconds": 0.5,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.43,
+          "speed": 1,
+          "edit": "다리 접촉·마찰 조각을 엇갈려 겹친 지네형 후보; 실제 지네 녹음 아님"
+        },
+        {
+          "file": "WalkerMove_03.wav",
+          "guid": "8b20b5362994552f99dcce9a028b97b5",
+          "seconds": 0.4423125,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.46,
+          "speed": 1.04,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        },
+        {
+          "file": "WalkerMove_Centipede_03.wav",
+          "guid": "6ea623ff31d15ce0a9883bb6b590ed16",
+          "seconds": 0.5,
+          "source": "Reference/SFX/EnemyMoveReference1.mp3",
+          "sourceSha256": "c5388279c094520ef47c12290f697cb5feda59b3d0bc1d2ef399da6e86da5b1f",
+          "startSeconds": 0.09000000000000001,
+          "sourceSeconds": 0.43,
+          "speed": 1,
+          "edit": "다리 접촉·마찰 조각을 엇갈려 겹친 지네형 후보; 실제 지네 녹음 아님"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "WalkerHit",
+      "field": "walkerHit",
+      "kind": "reference_edit",
+      "seconds": 1.04,
+      "volume": 0.34,
+      "clips": [
+        {
+          "file": "WalkerHit_01.wav",
+          "guid": "885f7a7884cf549c91fb745b817c46ff",
+          "seconds": 1.04,
+          "source": "Reference/SFX/EnemyHitReference.wav",
+          "sourceSha256": "df00eb66a778fb05a3a557e720c80dbaa89260d08b9a7888374e1905a39167ce",
+          "startSeconds": 4.72,
+          "sourceSeconds": 1.04,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "WalkerAttack",
+      "field": "walkerAttack",
+      "kind": "swipe",
+      "seconds": 0.32,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "WalkerAttack_01.wav",
+          "guid": "db1ff98342ba547588ad8519f722477e"
+        }
+      ]
+    },
+    {
+      "id": "SpitterMove",
+      "field": "spitterMove",
+      "kind": "step",
+      "seconds": 0.3,
+      "volume": 0.22,
+      "clips": [
+        {
+          "file": "SpitterMove_01.wav",
+          "guid": "bef65a32e9685690935b285366acefc6"
+        },
+        {
+          "file": "SpitterMove_02.wav",
+          "guid": "729dda3978165ee59f4955dc68bedf92"
+        },
+        {
+          "file": "SpitterMove_03.wav",
+          "guid": "aaa11cd7e63f5395af81593d17c497a7"
+        }
+      ]
+    },
+    {
+      "id": "SpitterHit",
+      "field": "spitterHit",
+      "kind": "reference_edit",
+      "seconds": 1.35,
+      "volume": 0.32,
+      "clips": [
+        {
+          "file": "SpitterHit_01.wav",
+          "guid": "1e48e0a54ccd550489739bc1b30c69d4",
+          "seconds": 1.35,
+          "source": "Reference/SFX/EnemyHitReference.wav",
+          "sourceSha256": "df00eb66a778fb05a3a557e720c80dbaa89260d08b9a7888374e1905a39167ce",
+          "startSeconds": 7.65,
+          "sourceSeconds": 1.35,
+          "speed": 1,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "SpitterAttack",
+      "field": "spitterAttack",
+      "kind": "spit",
+      "seconds": 0.28,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "SpitterAttack_01.wav",
+          "guid": "e35ec81da5e256b585f8557261d665ee"
+        }
+      ]
+    },
+    {
+      "id": "BomberMove",
+      "field": "bomberMove",
+      "kind": "step",
+      "seconds": 0.36,
+      "volume": 0.25,
+      "clips": [
+        {
+          "file": "BomberMove_01.wav",
+          "guid": "d39da7c3c0f458e095a33d924b07bc04"
+        },
+        {
+          "file": "BomberMove_02.wav",
+          "guid": "d0ae0a1b42d05003b9dc02c08d06ab6e"
+        },
+        {
+          "file": "BomberMove_03.wav",
+          "guid": "2731c296fad75c5ba8eb8dc54812b3ef"
+        }
+      ]
+    },
+    {
+      "id": "BomberHit",
+      "field": "bomberHit",
+      "kind": "reference_edit",
+      "seconds": 1.106375,
+      "volume": 0.34,
+      "clips": [
+        {
+          "file": "BomberHit_01.wav",
+          "guid": "8357e15277fa5b12a06d566cf25e9199",
+          "seconds": 1.106375,
+          "source": "Reference/SFX/EnemyHitReference.wav",
+          "sourceSha256": "df00eb66a778fb05a3a557e720c80dbaa89260d08b9a7888374e1905a39167ce",
+          "startSeconds": 4.72,
+          "sourceSeconds": 1.04,
+          "speed": 0.94,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "BomberAttack",
+      "field": "bomberAttack",
+      "kind": "boom",
+      "seconds": 1.05,
+      "volume": 0.58,
+      "clips": [
+        {
+          "file": "BomberAttack_01.wav",
+          "guid": "d14e563639145f91ad5be9f4bd2991a1"
+        }
+      ]
+    },
+    {
+      "id": "BossMove",
+      "field": "bossMove",
+      "kind": "step",
+      "seconds": 0.46,
+      "volume": 0.36,
+      "clips": [
+        {
+          "file": "BossMove_01.wav",
+          "guid": "e1e8131091af51d4a9fda40f6789c70c"
+        },
+        {
+          "file": "BossMove_02.wav",
+          "guid": "fc3bf48614aa5ed39e80b33968d52478"
+        },
+        {
+          "file": "BossMove_03.wav",
+          "guid": "6068bc234b1d59c9a07d9db0c7774fb7"
+        }
+      ]
+    },
+    {
+      "id": "BossHit",
+      "field": "bossHit",
+      "kind": "reference_edit",
+      "seconds": 1.6304375,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "BossHit_01.wav",
+          "guid": "25c8e6d9d43f5a5684f3f26c84baef4d",
+          "seconds": 1.6304375,
+          "source": "Reference/SFX/EnemyHitReference.wav",
+          "sourceSha256": "df00eb66a778fb05a3a557e720c80dbaa89260d08b9a7888374e1905a39167ce",
+          "startSeconds": 0.1,
+          "sourceSeconds": 1.5,
+          "speed": 0.92,
+          "edit": "단발 동작 추출·경계 페이드·레벨 정리"
+        }
+      ],
+      "referenceBased": true
+    },
+    {
+      "id": "NormalBulletImpact",
+      "field": "normalBulletImpact",
+      "kind": "impact",
+      "seconds": 0.18,
+      "volume": 0.28,
+      "clips": [
+        {
+          "file": "NormalBulletImpact_01.wav",
+          "guid": "1d544138c9ca5b319ebbc82c5859dce2"
+        }
+      ]
+    },
+    {
+      "id": "GravitonFire",
+      "field": "gravitonFire",
+      "kind": "gravity",
+      "seconds": 0.4,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "GravitonFire_01.wav",
+          "guid": "7cc9d78c91165ae9975ef98b840681ce"
+        }
+      ]
+    },
+    {
+      "id": "GravitonImpact",
+      "field": "gravitonImpact",
+      "kind": "gravity",
+      "seconds": 0.85,
+      "volume": 0.48,
+      "clips": [
+        {
+          "file": "GravitonImpact_01.wav",
+          "guid": "70fb37be78215d6d9ae6953e86df58e5"
+        }
+      ]
+    },
+    {
+      "id": "GrenadeFire",
+      "field": "grenadeFire",
+      "kind": "thump",
+      "seconds": 0.3,
+      "volume": 0.42,
+      "clips": [
+        {
+          "file": "GrenadeFire_01.wav",
+          "guid": "40422442745c5776a5c00ff0ff89ac25"
+        }
+      ]
+    },
+    {
+      "id": "GrenadeImpact",
+      "field": "grenadeImpact",
+      "kind": "boom",
+      "seconds": 0.9,
+      "volume": 0.55,
+      "clips": [
+        {
+          "file": "GrenadeImpact_01.wav",
+          "guid": "0ce0f01a696d576db2433b59e77b5354"
+        }
+      ]
+    },
+    {
+      "id": "ExplosiveFire",
+      "field": "explosiveFire",
+      "kind": "gun",
+      "seconds": 0.32,
+      "volume": 0.43,
+      "clips": [
+        {
+          "file": "ExplosiveFire_01.wav",
+          "guid": "02ed6aede76652dd80f168e5210e7195"
+        }
+      ]
+    },
+    {
+      "id": "ExplosiveImpact",
+      "field": "explosiveImpact",
+      "kind": "boom",
+      "seconds": 0.72,
+      "volume": 0.5,
+      "clips": [
+        {
+          "file": "ExplosiveImpact_01.wav",
+          "guid": "8ac3c58726da56c2a7d358fe04be86d0"
+        }
+      ]
+    },
+    {
+      "id": "PiercingFire",
+      "field": "piercingFire",
+      "kind": "laser",
+      "seconds": 0.3,
+      "volume": 0.38,
+      "clips": [
+        {
+          "file": "PiercingFire_01.wav",
+          "guid": "8acdfcabc5ee58a4a7518269686dda63"
+        }
+      ]
+    },
+    {
+      "id": "PiercingImpact",
+      "field": "piercingImpact",
+      "kind": "impact",
+      "seconds": 0.22,
+      "volume": 0.28,
+      "clips": [
+        {
+          "file": "PiercingImpact_01.wav",
+          "guid": "711655dfb20e5188be460b6cb9efe1a4"
+        }
+      ]
+    },
+    {
+      "id": "HomingFire",
+      "field": "homingFire",
+      "kind": "rocket",
+      "seconds": 0.45,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "HomingFire_01.wav",
+          "guid": "f4e4e4fa6998543690e5dd8c2d777990"
+        }
+      ]
+    },
+    {
+      "id": "HomingImpact",
+      "field": "homingImpact",
+      "kind": "boom",
+      "seconds": 0.6,
+      "volume": 0.48,
+      "clips": [
+        {
+          "file": "HomingImpact_01.wav",
+          "guid": "9128a157158b5cddb667430a934bd333"
+        }
+      ]
+    },
+    {
+      "id": "FireRingActivate",
+      "field": "fireRingActivate",
+      "kind": "fire",
+      "seconds": 0.7,
+      "volume": 0.38,
+      "clips": [
+        {
+          "file": "FireRingActivate_01.wav",
+          "guid": "bef6f8ee1cdd506186187b3c5cd1ea93"
+        }
+      ]
+    },
+    {
+      "id": "FireRingHit",
+      "field": "fireRingHit",
+      "kind": "fire",
+      "seconds": 0.16,
+      "volume": 0.22,
+      "clips": [
+        {
+          "file": "FireRingHit_01.wav",
+          "guid": "204da389847c572a9f3dc46112f8eede"
+        }
+      ]
+    },
+    {
+      "id": "BossZoneCast",
+      "field": "bossZoneCast",
+      "kind": "charge",
+      "seconds": 0.55,
+      "volume": 0.45,
+      "clips": [
+        {
+          "file": "BossZoneCast_01.wav",
+          "guid": "09c01f3869fe5869858096c615c4eae4"
+        }
+      ]
+    },
+    {
+      "id": "BossZoneWarning",
+      "field": "bossZoneWarning",
+      "kind": "warning",
+      "seconds": 0.6,
+      "volume": 0.36,
+      "clips": [
+        {
+          "file": "BossZoneWarning_01.wav",
+          "guid": "a5af0fe685535180815ead8680daf00a"
+        }
+      ]
+    },
+    {
+      "id": "BossZoneErupt",
+      "field": "bossZoneErupt",
+      "kind": "boom",
+      "seconds": 0.9,
+      "volume": 0.55,
+      "clips": [
+        {
+          "file": "BossZoneErupt_01.wav",
+          "guid": "8679c69e929c51ab8a94337b37b7c000"
+        }
+      ]
+    },
+    {
+      "id": "BossDashWindup",
+      "field": "bossDashWindup",
+      "kind": "charge",
+      "seconds": 0.55,
+      "volume": 0.45,
+      "clips": [
+        {
+          "file": "BossDashWindup_01.wav",
+          "guid": "dfea99b3e993504aa0df403a9c9b1c3d"
+        }
+      ]
+    },
+    {
+      "id": "BossDashStart",
+      "field": "bossDashStart",
+      "kind": "swipe",
+      "seconds": 0.6,
+      "volume": 0.5,
+      "clips": [
+        {
+          "file": "BossDashStart_01.wav",
+          "guid": "8939d489ec9d58338ee9ba8a070a8e80"
+        }
+      ]
+    },
+    {
+      "id": "BossDashWallImpact",
+      "field": "bossDashWallImpact",
+      "kind": "boom",
+      "seconds": 0.65,
+      "volume": 0.55,
+      "clips": [
+        {
+          "file": "BossDashWallImpact_01.wav",
+          "guid": "d8d5d11f3c4d5c338ad010a235d260bf"
+        }
+      ]
+    },
+    {
+      "id": "BossProjectileWindup",
+      "field": "bossProjectileWindup",
+      "kind": "charge",
+      "seconds": 0.38,
+      "volume": 0.42,
+      "clips": [
+        {
+          "file": "BossProjectileWindup_01.wav",
+          "guid": "c678607aa063538c87542eef6c12f479"
+        }
+      ]
+    },
+    {
+      "id": "BossProjectileFire",
+      "field": "bossProjectileFire",
+      "kind": "laser",
+      "seconds": 0.38,
+      "volume": 0.48,
+      "clips": [
+        {
+          "file": "BossProjectileFire_01.wav",
+          "guid": "7d9edcb31ccd56acaab8d5a4a24569f3"
+        }
+      ]
+    },
+    {
+      "id": "BossProjectileImpact",
+      "field": "bossProjectileImpact",
+      "kind": "boom",
+      "seconds": 0.45,
+      "volume": 0.4,
+      "clips": [
+        {
+          "file": "BossProjectileImpact_01.wav",
+          "guid": "fd84d5e5535d521ea48378d7707ec489"
+        }
+      ]
+    }
+  ]
+}

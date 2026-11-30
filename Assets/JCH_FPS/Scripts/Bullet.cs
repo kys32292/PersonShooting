@@ -13,6 +13,8 @@ public class Bullet : MonoBehaviour
     Rigidbody rb;
 
     private bool isMove = true;
+    // 2026-11-30: 같은 프레임의 다중 콜라이더 접촉에도 탄 하나의 충돌음은 한 번만 요청합니다.
+    private bool impactSoundPlayed;
 
     // Start is called before the first frame update
     void Start()
@@ -67,6 +69,12 @@ public class Bullet : MonoBehaviour
             target.TakeDamage(bulletDamage);
         }
 
+        // 2026-11-30: 일반탄은 플레이어와 적이 공유하므로 플레이어가 발사한 탄에만 일반탄 충돌음을 적용합니다.
+        if (!impactSoundPlayed && owner != null && owner.GetComponent<PlayerMove>() != null)
+        {
+            impactSoundPlayed = true;
+            PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.NormalBulletImpact, transform.position);
+        }
         Destroy(gameObject);
     }
 }

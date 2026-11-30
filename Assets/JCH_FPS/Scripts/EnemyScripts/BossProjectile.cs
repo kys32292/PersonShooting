@@ -116,6 +116,10 @@ public class BossProjectile : MonoBehaviour
 
         if (hitPlayer && playerDistance <= nearestBlock)
         {
+            // 2026-11-30: 보스 자신과 다른 적을 제외한 기존 충돌 판정이 확정될 때만 충돌음을 재생합니다.
+            if (Time.timeScale > 0f)
+                PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.BossProjectileImpact,
+                    position + direction * playerDistance);
             if (playerDamageable != null)
             {
                 playerDamageable.TakeDamage(damage);
@@ -127,6 +131,10 @@ public class BossProjectile : MonoBehaviour
 
         if (nearestBlock < float.MaxValue)
         {
+            // 2026-11-30: 벽과 바닥의 실제 충돌 위치에서 한 번 재생하며 수명 종료에는 충돌음을 내지 않습니다.
+            if (Time.timeScale > 0f)
+                PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.BossProjectileImpact,
+                    position + direction * nearestBlock);
             Destroy(gameObject);
             return;
         }

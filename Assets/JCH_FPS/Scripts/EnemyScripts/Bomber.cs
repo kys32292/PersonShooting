@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+// 2026-11-30: 자폭 공격은 공통 폭발음과 겹치지 않는 자폭형 전용 효과음을 사용합니다.
+using PesonShooting.SFX;
 
 public class Bomber : EnemyBase
 {
@@ -25,6 +27,8 @@ public class Bomber : EnemyBase
 
     private void Explode()
     {
+        // 2026-11-30: 자폭 즉시 사라지는 적과 독립된 재생기로 폭발 위치의 소리를 끝까지 재생합니다.
+        SfxService.Play(SfxId.BomberAttack, transform.position);
         // 2026-11-23: 자폭 공격에만 노란 구형 화염을 재생합니다. 일반 피격 사망과 기존 피해 판정은 유지합니다.
         // 2026-11-23: 피해 반경 대신 독립적인 시각 기준 반경으로 호출하여 조절된 외형 크기를 유지합니다.
         PesonShooting.VFX.VfxService.PlayBomberExplosion(transform.position, explosionVfxRadius);

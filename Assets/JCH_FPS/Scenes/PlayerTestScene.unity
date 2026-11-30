@@ -538,7 +538,8 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  # 2026-12-01: 여러 줄의 퍽 설명이 카드 영역 안에 들어오도록 공간을 확보합니다.
+  m_SizeDelta: {x: 240, y: 260}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &347519568
 MonoBehaviour:
@@ -587,12 +588,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  # 2026-12-01: 긴 설명은 18~24 크기에서 자동 줄바꿈/축소해 제목과 겹치지 않게 합니다.
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1229,7 +1231,8 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  # 2026-12-01: 여러 줄의 퍽 설명이 카드 영역 안에 들어오도록 공간을 확보합니다.
+  m_SizeDelta: {x: 240, y: 260}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &851442444
 MonoBehaviour:
@@ -1278,12 +1281,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  # 2026-12-01: 긴 설명은 18~24 크기에서 자동 줄바꿈/축소해 제목과 겹치지 않게 합니다.
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1910,7 +1914,8 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 200, y: 50}
+  # 2026-12-01: 여러 줄의 퍽 설명이 카드 영역 안에 들어오도록 공간을 확보합니다.
+  m_SizeDelta: {x: 240, y: 260}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1312812376
 MonoBehaviour:
@@ -1959,12 +1964,13 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  # 2026-12-01: 긴 설명은 18~24 크기에서 자동 줄바꿈/축소해 제목과 겹치지 않게 합니다.
+  m_fontSize: 24
+  m_fontSizeBase: 24
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 24
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -2466,6 +2472,11 @@ MonoBehaviour:
   - {fileID: 474536471}
   - {fileID: 2133053128}
   - {fileID: 56358232}
+  # 2026-12-01: 설명 텍스트를 버튼/이름 목록과 같은 카드 순서로 연결합니다.
+  perkDescriptionTexts:
+  - {fileID: 347519568}
+  - {fileID: 1312812376}
+  - {fileID: 851442444}
 --- !u!114 &1573756160
 MonoBehaviour:
   m_ObjectHideFlags: 0

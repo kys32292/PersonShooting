@@ -109,6 +109,8 @@ namespace PesonShooting.VFX
                 yield return null;
             }
             card.gameObject.SetActive(false);
+            // 2026-11-30: 카드가 총에 도착한 순간에 흡수 완료음을 한 번만 재생합니다.
+            PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.PerkAbsorb);
             if (gun == null || flashDuration <= 0f) { Destroy(gameObject); yield break; }
 
             // 별도 메시를 잠깐 겹쳐 총만 발광시킵니다. 원본 sharedMaterial/MaterialPropertyBlock은 건드리지 않습니다.

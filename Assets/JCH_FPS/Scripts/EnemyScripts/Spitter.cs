@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+// 2026-11-30: 원거리 적의 실제 투사체 생성 시점에 발사음을 요청합니다.
+using PesonShooting.SFX;
 
 public class Spitter : MonoBehaviour
 {
@@ -33,6 +35,11 @@ public class Spitter : MonoBehaviour
         Quaternion fireRot = Quaternion.LookRotation(fireDir);
 
         GameObject bullet = Instantiate(bulletPrefab, firePos.position, fireRot);
+
+        // 2026-11-30: 예열 애니메이션과 구분해 탄이 생성된 순간에 한 번만 재생하며 정지·사망 중 소리는 건너뜁니다.
+        if (!enemyBase.IsDead && Time.timeScale > 0f
+            && (GameManager.Instance == null || !GameManager.Instance.isPaused))
+            SfxService.Play(SfxId.SpitterAttack, firePos.position);
 
         // 2026-10-06: Bullet.owner 설정 (자기 자신과 충돌 방지, PlayerMove.FireGun과 동일한 패턴)
         Bullet bulletComp = bullet.GetComponent<Bullet>();

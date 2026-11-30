@@ -12,6 +12,13 @@ public class PlayerMove : MonoBehaviour, IDamageable
     // 2026-11-23: 플레이어에 화면 효과를 자동 연결하여 씬/프리팹마다 수동 등록할 필요가 없게 합니다.
     private PesonShooting.VFX.PlayerHitVfx playerHitVfx;
 
+    // 2026-11-30: 접지 상태의 실제 이동 거리를 누적해 발걸음마다 한 번만 재생합니다.
+    [Header("플레이어 효과음 / 발걸음")]
+    [SerializeField, Min(0.1f), Tooltip("발걸음 효과음 사이의 수평 이동 거리입니다. 벽에 막히거나 점프 중이면 누적하지 않습니다.")]
+    private float footstepDistance = 2.5f;
+    private Vector3 previousFootstepPosition;
+    private float footstepTravel;
+
     [Header("이동 속도")]
     [SerializeField]
     private float moveSpeed = 3f;
@@ -25,6 +32,8 @@ public class PlayerMove : MonoBehaviour, IDamageable
         yRot = transform.eulerAngles.y;
         rb = GetComponent<Rigidbody>();
         col = GetComponent<Collider>();
+        // 2026-11-30: 시작 위치를 기준으로 발걸음 거리를 측정합니다.
+        previousFootstepPosition = transform.position;
 
         // 11/22 - 회전 버그 수정: 프리펩의 Rigidbody가 Y축 회전을 고정하지 않아 회전 중 생긴 물리 회전 속도가
         // 일시정지(특성 선택) 동안 계속 적용되어 화면이 돌았음. 회전은 마우스로만 하므로 물리 회전을 모두 고정
@@ -130,12 +139,17 @@ public class PlayerMove : MonoBehaviour, IDamageable
         if(GameManager.Instance != null && GameManager.Instance.isPaused)
         {
             FreezePhysics(true); // 11/22 - 멈춘 동안 미끄러짐/회전 정지
+            // 2026-11-30: 정지 중 위치 보정이 재개 후 발걸음으로 계산되지 않게 합니다.
+            previousFootstepPosition = transform.position;
+            footstepTravel = 0f;
             return;
         }
 
         FreezePhysics(false); // 11/22 - 재개 시 멈추기 전 속도 복원
 
         MovePlayer(InputMoveKey());
+        // 2026-11-30: 프레임마다 발소리를 재생하지 않고 실제 이동 거리를 확인합니다.
+        UpdateFootstepAudio();
         RotatePlayer();
 
         FireGun();
@@ -192,6 +206,26 @@ public class PlayerMove : MonoBehaviour, IDamageable
     }
 
     // 11/15 - 넉백 ----------------------------------------
+
+    // 2026-11-30: 입력·접지·생존 상태가 유효할 때만 발걸음을 재생하며 순간이동 거리는 제외합니다.
+    private void UpdateFootstepAudio()
+    {
+        Vector3 delta = transform.position - previousFootstepPosition;
+        previousFootstepPosition = transform.position;
+        delta.y = 0f;
+        float distance = delta.magnitude;
+        if (IsDead || Time.deltaTime <= 0f || InputMoveKey().sqrMagnitude < 0.01f
+            || !IsGrounded() || distance > Mathf.Max(5f, moveSpeed * Time.deltaTime * 3f))
+        {
+            footstepTravel = 0f;
+            return;
+        }
+        footstepTravel += distance;
+        float interval = Mathf.Max(0.1f, footstepDistance);
+        if (footstepTravel < interval) return;
+        footstepTravel %= interval;
+        PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.PlayerMove);
+    }
 
     [Header("넉백 감속 (초당)")]
     [SerializeField]
@@ -421,6 +455,9 @@ public class PlayerMove : MonoBehaviour, IDamageable
                 }
             }
 
+            // 2026-11-30: 산탄은 방아쇠 한 번당 일반탄 발사음을 한 번만 재생합니다. 특수탄은 생성 시 별도로 재생합니다.
+            PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.WeaponFire, MuzzleTrans.position);
+
             // 11/16 - 특수 공격 퍽 발사 카운트 (방아쇠 1회 = 1카운트, 산탄도 1회)
             if (specialAttack != null)
             {
@@ -450,6 +487,9 @@ public class PlayerMove : MonoBehaviour, IDamageable
                 currentAmmo = magazineSize;
                 isReloading = false;
                 canFire = true;
+
+                // 2026-11-30: 재장전 완료 시점에만 소리를 재생합니다.
+                PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.WeaponReload);
 
                 RefreshAmmoUI(currentAmmo.ToString()); // 2026-10-06: Main 탄환 UI와 맞춰 "현재/용량" 분리 표시로 변경
             }
@@ -662,6 +702,8 @@ public class PlayerMove : MonoBehaviour, IDamageable
 
         // 2026-11-23: 실제 양수 피해에만 약한 화면 흔들림을 추가합니다. 기존 피해/사망 처리는 유지합니다.
         if (_damage > 0f && playerHitVfx != null) playerHitVfx.PlayHit();
+        // 2026-11-30: 회복이나 0 피해에는 피격음을 재생하지 않습니다.
+        if (_damage > 0f) PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.PlayerHit);
         RefreshHPUI();
 
         if (IsDead) // 데미지를 받은 뒤 죽었을 경우 Die를 호출
@@ -672,6 +714,8 @@ public class PlayerMove : MonoBehaviour, IDamageable
 
     private void Die()
     {
+        // 2026-11-30: 게임 오버가 즉시 엔딩 씬을 로드하므로 사망 알림음만 재생 종료까지 씬 전환에도 유지합니다.
+        PesonShooting.SFX.SfxService.PlayPersistent(PesonShooting.SFX.SfxId.PlayerDeath);
         GameManager.Instance.GameOver();
     }
 

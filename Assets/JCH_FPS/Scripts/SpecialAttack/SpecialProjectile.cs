@@ -2,6 +2,8 @@
 // Rigidbody 없이 직접 이동하고, 매 프레임 이동 경로를 SphereCast로 검사해서 빠른 속도에서도 뚫고 지나가지 않게 함
 using System.Collections.Generic;
 using UnityEngine;
+// 2026-11-30: 특수탄의 발사와 충돌 시점에 상황별 효과음 설정을 요청합니다.
+using PesonShooting.SFX;
 
 public class SpecialProjectile : MonoBehaviour
 {
@@ -75,6 +77,15 @@ public class SpecialProjectile : MonoBehaviour
         // 2026-11-23: 같은 반경을 착탄 시 실제 중력장에도 전달합니다. 투사체 충돌 판정 크기는 유지합니다.
         projectile.gravityRadius = gravityRadius;
         projectile.velocity = direction * settings.projectileSpeed;
+        // 2026-11-30: 실제 특수탄 생성당 한 번만 발사음을 요청하고, 일반탄 발사음과는 별도로 구분합니다.
+        switch (type)
+        {
+            case PerkType.Graviton: SfxService.Play(SfxId.GravitonFire, origin); break;
+            case PerkType.Grenade: SfxService.Play(SfxId.GrenadeFire, origin); break;
+            case PerkType.Explosive: SfxService.Play(SfxId.ExplosiveFire, origin); break;
+            case PerkType.Piercing: SfxService.Play(SfxId.PiercingFire, origin); break;
+            case PerkType.Homing: SfxService.Play(SfxId.HomingFire, origin); break;
+        }
         return projectile;
     }
 
@@ -138,6 +149,8 @@ public class SpecialProjectile : MonoBehaviour
                 {
                     if (piercedTargets.Add(enemy))
                     {
+                        // 2026-11-30: 관통 대상마다 최초의 양수 피해에만 명중음을 내며, 같은 적의 다중 콜라이더는 중복 요청하지 않습니다.
+                        if (damage > 0f) SfxService.Play(SfxId.PiercingImpact, point);
                         PesonShooting.VFX.VfxService.PlayEnemyHit(hit.collider, point, direction);
                         enemy.TakeDamage(damage);
 
@@ -153,6 +166,8 @@ public class SpecialProjectile : MonoBehaviour
                 // 이미 죽은 적의 콜라이더도 그냥 통과
                 if (hit.collider.GetComponentInParent<IDamageable>() != null) continue;
 
+                // 2026-11-30: 관통탄도 벽에 막혀 소멸하는 충돌에는 전용 충돌음을 남깁니다.
+                SfxService.Play(SfxId.PiercingImpact, point);
                 Destroy(gameObject); // 벽 등에 닿으면 소멸
                 return true;
             }
@@ -178,6 +193,8 @@ public class SpecialProjectile : MonoBehaviour
                 break;
 
             case PerkType.Graviton:
+                // 2026-11-30: 적 또는 벽에 착탄해 중력장을 생성하는 순간 한 번만 재생합니다.
+                SfxService.Play(SfxId.GravitonImpact, point);
                 if (enemy != null)
                 {
                     PesonShooting.VFX.VfxService.PlayEnemyHit(hitCollider, point, direction);
@@ -189,6 +206,8 @@ public class SpecialProjectile : MonoBehaviour
 
             case PerkType.Homing:
             default:
+                // 2026-11-30: 유도탄의 유효한 충돌 위치에서 한 번 재생하며, 미지원 탄종을 유도탄 소리로 대체하지 않습니다.
+                if (type == PerkType.Homing) SfxService.Play(SfxId.HomingImpact, point);
                 if (enemy != null)
                 {
                     PesonShooting.VFX.VfxService.PlayEnemyHit(hitCollider, point, direction);
@@ -204,12 +223,16 @@ public class SpecialProjectile : MonoBehaviour
         // 2026-11-23: 폭발탄만 FlameAmmo 참조 기반 화염으로 교체합니다. 피해 판정은 기존 1회 광역 피해입니다.
         if (type == PerkType.Explosive)
         {
+            // 2026-11-30: 충돌 경로와 폭발 경로에서 같은 소리가 두 번 나지 않도록 폭발 처리 안에서만 요청합니다.
+            SfxService.Play(SfxId.ExplosiveImpact, point);
             // 이전 폭발탄 구체 연출을 주석 보관합니다.
             // SpecialFlash.Spawn(point, settings.radius, settings.color, 0.25f);
             PesonShooting.VFX.VfxService.PlayExplosiveImpact(point, settings.radius);
         }
         else
         {
+            // 2026-11-30: 유탄은 충돌 폭발과 수명 종료 폭발 모두 같은 전용 단발음을 사용합니다.
+            SfxService.Play(SfxId.GrenadeImpact, point);
             // 2026-11-23: 유탄의 이전 구체 연출을 참조 기반 화염 기둥/연기/먼지로 교체합니다.
             // SpecialFlash.Spawn(point, settings.radius, settings.color, 0.25f);
             PesonShooting.VFX.VfxService.PlayGrenadeImpact(point, settings.radius);

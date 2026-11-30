@@ -1,3 +1,4 @@
+using PesonShooting.SFX;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +16,8 @@ public class SettingsPanelController : MonoBehaviour
 
     private void Awake()
     {
-        if (closeButton != null) closeButton.onClick.AddListener(() => gameObject.SetActive(false));
+        // 2026-11-30: 타이틀과 일시정지에서 공유하는 닫기 버튼은 메뉴 클릭을 한 번 재생합니다.
+        if (closeButton != null) closeButton.onClick.AddListener(ClosePanel);
 
         if (sensitivitySlider != null)
         {
@@ -67,7 +69,16 @@ public class SettingsPanelController : MonoBehaviour
 
     private void OnFullscreenChanged(bool isOn)
     {
+        // 2026-11-30: 사용자 토글 조작만 소리를 냅니다. OnEnable의 SetIsOnWithoutNotify는 재생하지 않습니다.
+        SfxService.Play(SfxId.MenuClick);
         GameSettings.Fullscreen = isOn;
+    }
+
+    // 2026-11-30: 소리는 패널의 자식이 아닌 Service 재생기에서 나므로 패널을 닫아도 끝까지 들립니다.
+    private void ClosePanel()
+    {
+        SfxService.Play(SfxId.MenuClick);
+        gameObject.SetActive(false);
     }
 
     private void RefreshValueTexts()

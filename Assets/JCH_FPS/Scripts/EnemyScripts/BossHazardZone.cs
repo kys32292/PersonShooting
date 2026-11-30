@@ -56,6 +56,10 @@ public class BossHazardZone : MonoBehaviour
         zone.playerDamageable = player != null ? player.GetComponent<IDamageable>() : null;
         zone.BuildVisual();
 
+        // 2026-11-30: 개별 장판의 생성 위치에서 경고음을 한 번 재생하며 일시정지 중에는 시작하지 않습니다.
+        if (Time.timeScale > 0f && (GameManager.Instance == null || !GameManager.Instance.isPaused))
+            PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.BossZoneWarning, go.transform.position);
+
         warningZones.Add(zone);
         BossDangerVignette.Ensure();
 
@@ -155,6 +159,9 @@ public class BossHazardZone : MonoBehaviour
             inner.gameObject.SetActive(false);
             warningZones.Remove(this);
             CameraShake.Shake(0.08f, 0.2f);
+            // 2026-11-30: 경고 표시가 꺼지는 최초 분출 프레임에만 해당 장판의 분출음을 재생합니다.
+            if (Time.timeScale > 0f)
+                PesonShooting.SFX.SfxService.Play(PesonShooting.SFX.SfxId.BossZoneErupt, transform.position);
         }
 
         float rise;
