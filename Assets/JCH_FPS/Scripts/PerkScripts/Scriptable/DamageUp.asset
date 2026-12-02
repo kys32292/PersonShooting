@@ -14,9 +14,33 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   perkType: 0
   perkName: "\uB370\uBBF8\uC9C0 \uC99D\uAC00"
-  description: "\uB370\uBBF8\uC9C0\uB97C 10 \uC99D\uAC00 \uC2DC\uD0B5\uB2C8\uB2E4."
+  description: "\uB370\uBBF8\uC9C0\uB97C 5 \uC99D\uAC00 \uC2DC\uD0B5\uB2C8\uB2E4."
   icon: {fileID: 0}
   statModifiers:
   - stat: 3
     mode: 0
-    value: 10
+    value: 5
+  special:
+    shotInterval: 6
+    intervalReducePerLevel: 1
+    minShotInterval: 2
+    damageMultiplier: 2
+    damageMultiplierPerLevel: 0.5
+    projectileSpeed: 30
+    projectileRadius: 0.3
+    projectileLifetime: 4
+    projectilePrefab: {fileID: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    radius: 5
+    duration: 2
+    gravityRadiusPerLevel: 0.5
+    pullSpeed: 8
+    pullDamagePerSecond: 0.5
+    launchAngle: 10
+    gravityScale: 1
+    maxPierceCount: 0
+    homingRange: 25
+    homingTurnSpeed: 360
+    ringOrbCount: 3
+    ringOrbitSpeed: 360
+    ringHitInterval: 0.5
